@@ -1,6 +1,5 @@
 package com.zirakusa.telefono.ui.screens
 
-import com.zirakusa.telefono.IconCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.zirakusa.telefono.BuildConfig
 import androidx.compose.ui.unit.sp
 import com.zirakusa.telefono.R
 import com.zirakusa.telefono.data.AnnounceMode
@@ -36,13 +32,22 @@ import com.zirakusa.telefono.ui.Role
 import com.zirakusa.telefono.ui.SystemPage
 import com.zirakusa.telefono.ui.TelefonoState
 import com.zirakusa.telefono.ui.theme.TelefonoColors
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.zirakusa.familia.ui.FamiliaPage
+import com.zirakusa.familia.ui.FamiliaPageScreen
+import com.zirakusa.familia.ui.FamiliaSettingsRows
+import com.zirakusa.familia.ui.FamiliaMcp
 
 /**
- * «Ajustes»: direct calls and keypad tones; «Llamadas» (filter, voice announcement, speed dial, carrier, why there is no
- * recording); Android's own pages; Modo MCP, icon, Temas, privacy and version.
+ * «Ajustes»: the app's own options, then the family's settings from Stone (module `familia`): Temas y personalización,
+ * Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Teléfono.
  */
 @Composable fun SettingsScreen(state: TelefonoState, actions: AppActions) {
-    var privacy by remember { mutableStateOf(false) }
+    var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    page?.let { shown ->
+        FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
+        return
+    }
     var announce by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(TelefonoColors.Background).systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -75,27 +80,15 @@ import com.zirakusa.telefono.ui.theme.TelefonoColors
             Divider()
             Item(stringResource(R.string.sys_calls), stringResource(R.string.sys_calls_hint)) { actions.system(SystemPage.CALLS) }
         }
-        Group {
-            val status = when {
-                !McpMode.remote -> stringResource(R.string.mcp_status_off)
-                McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-                McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-                else -> stringResource(R.string.mcp_offline)
-            }
-            Item(stringResource(R.string.mcp_title), "$status · ${stringResource(R.string.mcp_settings_hint)}", onClick = actions.openArka)
+        val status = when {
+            !McpMode.remote -> stringResource(R.string.mcp_status_off)
+            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
+            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
+            else -> stringResource(R.string.mcp_offline)
         }
-        IconCard(TelefonoColors.Card, TelefonoColors.Text, TelefonoColors.Muted, TelefonoColors.Accent)
-        ThemeCard(state.themeMode, state.accent, state::changeTheme, state::changeAccent)
-        Caption(stringResource(R.string.about))
-        Group {
-            Item(stringResource(R.string.privacy), null) { privacy = true }
-            Divider()
-            Item(stringResource(R.string.version_title), BuildConfig.VERSION_NAME, onClick = null)
-        }
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status, actions.openArka))
         Text("", Modifier.padding(bottom = 16.dp))
     }
-    if (privacy) AlertDialog({ privacy = false }, confirmButton = { TextButton({ privacy = false }) { Text(stringResource(R.string.done), color = TelefonoColors.AccentText) } },
-        title = { Text(stringResource(R.string.privacy)) }, text = { Text(stringResource(R.string.privacy_text)) })
     if (announce) AnnounceDialog(state.announce, { announce = false }) { state.changeAnnounce(it); announce = false }
 }
 

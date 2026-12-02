@@ -6,13 +6,7 @@
     <string name="c_close">Cerrar</string>
     <string name="c_cancel">Cancelar</string>
     <string name="c_accept">Aceptar</string>
-    <string name="c_done">Hecho</string>
     <string name="c_settings">Ajustes</string>
-    <string name="c_about">Acerca de</string>
-    <string name="c_privacy">Política de privacidad</string>
-    <string name="c_version_title">Versión</string>
-    <string name="c_themes">Temas</string>
-    <string name="c_accent">Color de acento</string>
     <string name="c_theme_system">Sistema</string>
     <string name="c_theme_light">Claro</string>
     <string name="c_theme_dark">Oscuro</string>
