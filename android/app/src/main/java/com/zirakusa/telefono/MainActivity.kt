@@ -37,9 +37,14 @@ import com.zirakusa.telefono.ui.TelefonoApp
 import com.zirakusa.telefono.ui.TelefonoState
 import com.zirakusa.telefono.ui.theme.TelefonoColors
 import com.zirakusa.telefono.ui.theme.TelefonoTheme
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** Creates the state, asks for permissions, opens numbers other apps send (tel:), calls, and plays the keypad tones. */
 class MainActivity : ComponentActivity() {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     private lateinit var state: TelefonoState
     private lateinit var book: AndroidBook
     private var tones: ToneGenerator? = null

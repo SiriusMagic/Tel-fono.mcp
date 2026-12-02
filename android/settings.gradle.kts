@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Teléfono"
 include(":app")
+include(":familia")

@@ -44,9 +44,14 @@ import com.zirakusa.contactos.ui.theme.ContactosColors
 import com.zirakusa.contactos.ui.theme.ContactosTheme
 import java.io.File
 import kotlin.concurrent.thread
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** Creates the state, asks for the contacts, and does what the screens ask: dial, write, email, map, share, save the card, ringtone, block, .vcf and copy. */
 class MainActivity : ComponentActivity() {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     private lateinit var state: ContactosState
     private lateinit var store: AndroidStore
     private val allow = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { state.allowedNow(); ContactsWidget.refresh(this) }
