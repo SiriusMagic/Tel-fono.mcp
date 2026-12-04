@@ -1,6 +1,7 @@
 package com.zirakusa.contactos.ui.screens
 
 import androidx.compose.foundation.background
+import com.zirakusa.familia.hub.HubIpc
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,8 +29,6 @@ import com.zirakusa.familia.ui.FamiliaPage
 import com.zirakusa.familia.ui.FamiliaPageScreen
 import com.zirakusa.familia.ui.FamiliaSettingsRows
 import com.zirakusa.familia.ui.FamiliaMcp
-import com.zirakusa.telefono.mcp.McpMode
-import com.zirakusa.telefono.mcp.RelayLink
 
 /**
  * «Ajustes»: contacts (show, storage, duplicates, order, name, .vcf), then the family's settings from Stone (module
@@ -48,13 +47,8 @@ import com.zirakusa.telefono.mcp.RelayLink
         PageTop(stringResource(R.string.c_settings)) { state.page = Page.LIST }
         ContactsSettings(state, actions)
         // Contactos' tools (contacts_) are served by Teléfono's Modo MCP, which Arka turns on.
-        val status = when {
-            !McpMode.remote -> stringResource(R.string.mcp_status_off)
-            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-            else -> stringResource(R.string.mcp_offline)
-        }
-        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status) { Familia.openArka(context) })
+        val status = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, status) { Familia.openArka(context) })
         Text("", Modifier.padding(bottom = 16.dp))
     }
 }

@@ -19,7 +19,7 @@ Carpeta = package (`android/app/src/main/java/com/zirakusa/telefono/`):
 | `ui/` | `TelefonoState` (único dueño del estado: llamadas, contactos, lo marcado, la línea abierta, ajustes, el papel de filtro `Role`, bloqueados y marcación rápida) y `TelefonoApp` (pestañas Favoritos · Recientes · Teclado y botón Contactos; `AppActions`; `dial`: con la SIM por defecto o preguntando; `longPress`: marcación rápida por el mismo camino; `SystemPage`: páginas de Android). |
 | `ui/screens/` | `RecentsScreen` (Todo · Llamadas perdidas, SIM, ⓘ), `KeypadScreen`, `DetailScreen` y `DetailParts` (página de un número: llamar, mensaje, WhatsApp, registro con «Ver más»), `SimParts` (insignia de SIM, «¿Con qué SIM llamas?», botón 1 | 2), `Words` (tiempos y tipos en palabras), `FavoritesScreen`, `SettingsScreen` (con «Llamadas», «Ajustes de Android» y la fila informativa de grabación), `FilterScreen` (`FilterScreen`, `BlockedScreen`, `SubPage`), `SpeedScreen`, `CarrierScreen`, `Parts`, `Chrome` y `SettingsParts`. |
 | `ui/theme/` | `Theme`: `ThemeMode` y `Accent` (verde de fábrica). |
-| `mcp/` | Modo MCP, controlado por Arka (`HubLink`: `link`, `connect`, `disconnect`, `status`, `tool`): `Tokens` (`tel_…`), `PhoneTools` (`phone_calls`, `phone_missed`, `phone_call`; con escritura `phone_call_request`; a través de `PhoneData`), `McpHandler`, `RelayLink`, `McpMode` (`LiveData`) y `HubLink` (módulo `phone_`). |
+| `mcp/` | Herramientas para Arka por IPC firmado (`HubLinkProvider` sobre `familia` › hub, `FAMILIA.md` §3; `McpMode` las responde): `Tokens` (`tel_…`), `PhoneTools` (`phone_calls`, `phone_missed`, `phone_call`; con escritura `phone_call_request`; a través de `PhoneData`), `McpHandler`, `McpMode` (`LiveData`) y `HubLinkProvider` (módulo `phone_`). |
 | `AndroidBook.kt` | `CallLog` (con cuenta/SIM, tipo de número y lugar) y los números de `ContactsContract`, solo lectura; las SIM que pueden llamar (`TelecomManager` + `SubscriptionManager`, con `READ_PHONE_STATE`). |
 | `Screening.kt` | `Screening` (`CallScreeningService`, Android 10+ con el papel `ROLE_CALL_SCREENING` que el usuario concede): solo llamadas entrantes; decide con `Filter.decide` (rechazo silencioso que queda en el registro como bloqueada, o silenciar) y, si suena, `Announcer` dice el anuncio con `TextToSpeech` por el canal del tono. Nunca contesta, cuelga ni graba. |
 | `Requests.kt` | La notificación «… quiere que llames a …» que abre el marcador. |
@@ -35,7 +35,7 @@ no le pasa las llamadas de los contactos.
 
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
-tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Modo MCP, Opiniones y sugerencias (con
+tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias (con
 «Agitar para reportar» y captura) y «Sobre Teléfono». El tema de la app lo envuelve con `FamiliaHost` y le pasa sus colores;
 Ajustes pinta `FamiliaSettingsRows` y abre `FamiliaPageScreen`. **No se edita aquí**: el original vive en Inicio
 (`laucher-mcp/android/familia`) y se copia con `python3 tools/sync_familia.py`. Sus pruebas corren con
