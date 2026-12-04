@@ -19,14 +19,14 @@ llamadas y puede **pedirte** que llames a alguien; **nunca marca, contesta ni cu
 - Abre los números de otras apps (enlaces `tel:`) en el teclado, sin llamar solo.
 - **Llamar directamente** (o abrir el marcador del teléfono). La llamada en curso la muestra la pantalla de llamadas del
   propio Android: Teléfono aún no es la app de llamadas predeterminada (eso llega más adelante, con pantalla de llamada propia).
-- **Ajustes:** llamar directamente, tonos del teclado, SIM por defecto, **Modo MCP**, Temas, privacidad y versión.
-- **Modo MCP:** `phone_calls`, `phone_missed`, `phone_call` y, con token de lectura y escritura, `phone_call_request`: una
+- **Ajustes:** llamar directamente, tonos del teclado, SIM por defecto, **Conexión IPC con Gateway Hub**, Temas, privacidad y versión.
+- **Herramientas para Arka (IPC firmado):** `phone_calls`, `phone_missed`, `phone_call` y, con acceso de escritura, `phone_call_request`: una
   notificación «Claude quiere que llames a Ana Pérez» que abre el número; tú decides. La IA no puede pedir códigos (*…#).
   Tokens `tel_…`; módulo `phone_` para Gateway Hub.
 - **Resumen para Inicio:** «Llamadas perdidas» de hoy en la pantalla «Hoy».
-- Sin anuncios ni estadísticas; internet solo para el Modo MCP (apagado de fábrica).
+- Sin anuncios ni estadísticas; sin permiso de internet.
 
-APK: [`android/Telefono-0.2.0.apk`](android/Telefono-0.2.0.apk) (`com.zirakusa.telefono`, firmado como el resto de la
+APK: [`android/Telefono-0.9.0.apk`](android/Telefono-0.9.0.apk) (`com.zirakusa.telefono`, firmado como el resto de la
 familia y Gateway Hub).
 
 ## Compilar y probar
