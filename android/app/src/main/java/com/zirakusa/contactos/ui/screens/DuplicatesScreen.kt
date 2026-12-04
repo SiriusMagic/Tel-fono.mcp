@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.telefono.R
 import com.zirakusa.contactos.data.Phones
 import com.zirakusa.contactos.ui.ContactosState
-import com.zirakusa.contactos.ui.Page
 import com.zirakusa.contactos.ui.theme.ContactosColors
 
 /** «Contactos repetidos»: people saved twice (same number or same name). «Combinar» joins a group (nothing is deleted); tap one to open it. */
