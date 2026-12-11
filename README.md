@@ -4,7 +4,7 @@ Marcador y llamadas recientes para Android en negro con acento verde. Parte de l
 Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inicio, QR, Clima, Redes, Contactos y Cámara. Por MCP tu IA ve tus
 llamadas y puede **pedirte** que llames a alguien; **nunca marca, contesta ni cuelga**.
 
-## Estado (0.2.0)
+## Estado (0.9.0)
 
 - **Recientes:** Todo · Llamadas perdidas; SIM de cada llamada (1 o 2), «Móvil»/«Ecuador» y la hora como en el teléfono
   («Justo ahora», «hace 5 min», «08:12 a. m.», «Ayer», «22/11»); ⓘ abre la página del número (inicial, «Llamar con SIM n
