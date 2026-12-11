@@ -1,0 +1,13 @@
+Teléfono es un marcador para Android en negro con acento verde, con Contactos incluido.
+
+Qué hace:
+• Recientes: todas o solo perdidas, con la SIM de cada llamada y llamadas seguidas del mismo número en una línea.
+• Teclado con letras (Ñ en el 6), búsqueda de contactos mientras marcas y códigos como *611#.
+• Doble SIM: un botón por SIM y SIM por defecto.
+• Favoritos grandes: un toque llama.
+• Contactos: lista, búsqueda, ficha, edición y duplicados.
+• Bloqueo y filtro de llamadas, marcación rápida.
+
+Sin permiso de internet, sin anuncios ni estadísticas. El registro de llamadas y los contactos se leen, no se copian.
+
+Conexión opcional con Arka por IPC firmado de Android, apagada de fábrica. Una IA nunca marca, contesta ni cuelga: solo puede pedirte una llamada con una notificación que tú tocas.

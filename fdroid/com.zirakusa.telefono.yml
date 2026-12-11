@@ -1,0 +1,29 @@
+# BORRADOR de la receta para fdroiddata (metadata/com.zirakusa.telefono.yml). No se ha enviado nada a F-Droid.
+# Antes de enviar: licencia, etiqueta v0.9.0 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.telefono`.
+Categories:
+  - Phone & SMS
+License: PENDIENTE  # el repo aún no tiene archivo LICENSE: F-Droid no lo acepta sin licencia libre
+AuthorName: SiriusMagic
+SourceCode: https://github.com/SiriusMagic/Tel-fono.mcp
+IssueTracker: https://github.com/SiriusMagic/Tel-fono.mcp/issues
+Changelog: https://github.com/SiriusMagic/Tel-fono.mcp/blob/HEAD/CHANGELOG.md
+
+AutoName: Teléfono
+
+RepoType: git
+Repo: https://github.com/SiriusMagic/Tel-fono.mcp.git
+
+Builds:
+  - versionName: 0.9.0
+    versionCode: 10
+    commit: v0.9.0
+    subdir: android/app
+    gradle:
+      - yes
+    rm:
+      - android/*.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.9.0
+CurrentVersionCode: 10

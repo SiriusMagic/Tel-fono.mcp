@@ -1,0 +1,13 @@
+Teléfono is a black, green-accented dialer for Android, with Contacts built in.
+
+What it does:
+• Recents: all calls or missed only, with the SIM of each call and repeated calls from one number in one line.
+• Keypad with letters, contact search while you dial and codes like *611#.
+• Dual SIM: one call button per SIM and a default SIM.
+• Big favorites: one tap calls.
+• Contacts: list, search, card, editing and duplicates.
+• Call blocking and filtering, speed dial.
+
+No internet permission, no ads and no analytics. The call log and contacts are read, never copied.
+
+Optional connection to Arka through signed Android IPC, off by default. An AI never dials, answers or hangs up: it can only ask you for a call with a notification that you tap.
