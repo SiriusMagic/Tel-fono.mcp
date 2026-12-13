@@ -1,3 +1,20 @@
+## Sin publicar
+
+- **Recientes vacío:** «Aún no hay llamadas» con el botón «Abrir teclado»; en «Llamadas perdidas», «Sin llamadas
+  perdidas» con «Ver todas» (antes, un texto gris suelto).
+- **Favoritos vacío:** explica que se marcan con la estrella en Contactos y trae el botón «Abrir Contactos».
+- **Error al leer el registro de llamadas:** si Android falla al leerlo (no por permiso), Recientes muestra «Algo salió
+  mal» con «Reintentar» y «Volver», en lugar de cerrarse la app.
+- **Bloqueados › Añadir número:** el error aparece bajo el campo (códigos como *611#, letras o signos, más de 15
+  dígitos) y el botón Bloquear espera a que el número sea válido; con la lista vacía, «Ningún número bloqueado».
+- **Contactos vacío:** «Aún no hay contactos» con «Nuevo contacto»; si «Contactos para mostrar» oculta todo, lo dice y
+  ofrece «Todos los contactos».
+- **Contactos › búsqueda sin resultados:** «Nada coincide» con «Nuevo contacto», que lleva lo buscado al editor.
+- **Contactos › Editar:** el correo que no es un correo y el cumpleaños que no es una fecha muestran su error bajo su
+  propio campo; abajo solo se recuerda corregir el campo marcado.
+- **Contactos › error al leer:** «Algo salió mal» con «Reintentar» y «Volver» en lugar de cerrarse.
+- **Contactos repetidos vacío:** explica qué aparecerá ahí.
+
 # Teléfono 0.9.0: conexión IPC con Gateway Hub
 
 - **Sin Modo MCP, relay ni tokens:** las herramientas de Teléfono solo llegan a **Arka (Gateway Hub)** por IPC nativo de

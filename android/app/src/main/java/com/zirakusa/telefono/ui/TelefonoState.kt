@@ -41,6 +41,8 @@ class TelefonoState(kv: KeyValues, private val book: PhoneBook, val zone: ZoneId
     var calls by mutableStateOf(emptyList<Call>()); private set
     var people by mutableStateOf(emptyList<Person>()); private set
     var allowed by mutableStateOf(true); private set
+    /** The call log couldn't be read (not a permission matter): «Recientes» shows the error with «Reintentar». */
+    var failed by mutableStateOf(false); private set
     var onlyMissed by mutableStateOf(false)
     /** The number typed on the keypad. */
     var typed by mutableStateOf("")
@@ -88,10 +90,13 @@ class TelefonoState(kv: KeyValues, private val book: PhoneBook, val zone: ZoneId
     val detailPerson get() = detail?.let { Numbers.personOf(people, it) }
 
     fun load() {
-        people = book.people()
-        sims = book.sims()
-        voicemail = book.voicemail()
-        try { calls = book.calls(); allowed = true } catch (_: NoAccess) { calls = emptyList(); allowed = false }
+        try {
+            people = book.people()
+            sims = book.sims()
+            voicemail = book.voicemail()
+            calls = book.calls(); allowed = true; failed = false
+        } catch (_: NoAccess) { calls = emptyList(); allowed = false; failed = false }
+        catch (_: RuntimeException) { calls = emptyList(); allowed = true; failed = true }
     }
 
     fun press(key: Char) { typed = Dial.clean(typed + key) }

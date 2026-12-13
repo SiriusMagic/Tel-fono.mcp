@@ -84,7 +84,8 @@ class MainActivity : ComponentActivity() {
             blockedNumbers = ::blockedList, editProfile = { c -> open(Intent(Intent.ACTION_EDIT, ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, c.id))) },
             importCards = { launch { importer.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "application/octet-stream")) } },
             exportCards = { launch { exporter.launch("contactos.vcf") } }, toast = ::toast,
-            copy = { copy("Contacto", it, R.string.c_copied) }, addWidget = { if (!ContactsWidget.pin(this)) Toast.makeText(this, R.string.c_widget_cannot, Toast.LENGTH_LONG).show() })
+            copy = { copy("Contacto", it, R.string.c_copied) }, addWidget = { if (!ContactsWidget.pin(this)) Toast.makeText(this, R.string.c_widget_cannot, Toast.LENGTH_LONG).show() },
+            close = ::finish)
         state.load()
         // Reading isn't enough to save: Teléfono asks only to read, so «modify contacts» is asked here (Android grants it
         // without asking again when reading is already allowed).

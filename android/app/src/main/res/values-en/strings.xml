@@ -145,4 +145,17 @@
     <string name="recording_title">Automatic call recording</string>
     <string name="recording_text">Not possible: since Android 10, Android doesn\'t let apps record calls. Only the phone app that comes with the phone can, if the maker allows it. Teléfono records nothing.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
+    <string name="calls_load_failed">Couldn\'t read the call log. Try again in a moment.</string>
+    <string name="no_calls_title">No calls yet</string>
+    <string name="no_calls_hint">The calls you make and receive will show here.</string>
+    <string name="open_keypad">Open keypad</string>
+    <string name="no_missed_title">No missed calls</string>
+    <string name="no_missed_hint">The calls you don\'t answer will show here.</string>
+    <string name="see_all_calls">See all</string>
+    <string name="no_favorites_title">No favorites yet</string>
+    <string name="open_contacts">Open Contactos</string>
+    <string name="blocked_empty_title">No blocked numbers</string>
+    <string name="blocked_code">Codes like *611# can\'t be blocked: type a phone number.</string>
+    <string name="blocked_not_a_number">Only digits, spaces and the + sign.</string>
+    <string name="blocked_too_long">Too many digits: a number has 15 at most.</string>
 </resources>

@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
             addContact = { open(Intent(ContactsContract.Intents.Insert.ACTION).setClass(this, com.zirakusa.contactos.MainActivity::class.java)
                 .putExtra(ContactsContract.Intents.Insert.PHONE, it)) },
             copy = { copy("Teléfono", it) }, tone = ::tone, openArka = ::openArka,
-            whatsapp = ::whatsapp, contacts = ::contacts, askScreening = ::askScreening, system = ::system,
+            whatsapp = ::whatsapp, contacts = ::contacts, askScreening = ::askScreening, system = ::system, close = ::finish,
             editContact = { open(Intent(this, com.zirakusa.contactos.MainActivity::class.java).putExtra(com.zirakusa.contactos.MainActivity.EXTRA_EDIT, it)) })
         reload()
         if (!state.allowed) ask()

@@ -16,6 +16,7 @@ import com.zirakusa.contactos.ui.ContactosApp
 import com.zirakusa.contactos.ui.ContactosState
 import com.zirakusa.contactos.ui.Page
 import com.zirakusa.contactos.ui.theme.ContactosTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +25,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
-/** Every screen, painted: the list, a search, a contact, its card, the editor, «Elige qué editar», «Guardar en», Ajustes, duplicates and the permission card. */
+/** Every screen, painted: the list, a search, a contact, its card, the editor (and its field errors), «Elige qué editar», «Guardar en», Ajustes, duplicates, the permission card and the empty states. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "es-w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,6 +69,12 @@ class ScreenshotsTest {
         state.page = Page.LIST; state.edit()
         compose.onNodeWithText("Guardar en").assertExists()
         shot("new")
+        // A wrong email and birthday: each error under its field, and why «Guardar» waits.
+        state.draft = state.draft.copy(name = "Luis", emails = listOf("luis.correo", ""), birthday = "ayer")
+        compose.onNodeWithText("No parece un correo (ej. ana@correo.ec)").assertExists()
+        compose.onNodeWithText("El cumpleaños no es una fecha (ej. 1990/12/02 o 12/02)").assertExists()
+        compose.onNodeWithText("Corrige el campo marcado en rojo para guardar.").assertExists()
+        shot("edit-errors")
         state.page = Page.SETTINGS
         compose.onNodeWithText("Almacenamiento predeterminado").assertExists()
         shot("settings")
@@ -78,5 +85,19 @@ class ScreenshotsTest {
         store.allowed = false; state.load(); state.page = Page.LIST
         compose.onNodeWithText("Permitir").assertExists()
         shot("permission")
+    }
+
+    /** «Estados y errores»: no contacts yet (with «Nuevo contacto») and a search with no results. */
+    @Test fun emptyStates() {
+        val state = ContactosState(MapValues(), MemoryStore()) { LocalDate.of(2026, 11, 21) }
+        state.load()
+        compose.setContent { ContactosTheme(state.themeMode, state.accent) { ContactosApp(state) } }
+        compose.onNodeWithText("Aún no hay contactos").assertExists()
+        shot("empty")
+        state.query = "Rosa"
+        compose.onNodeWithText("Nada coincide").assertExists()
+        shot("search-empty")
+        compose.onNodeWithText("Nuevo contacto").performClick()
+        assertEquals(Page.EDIT, state.page); assertEquals("Rosa", state.draft.name)                 // what was searched goes to the editor
     }
 }
