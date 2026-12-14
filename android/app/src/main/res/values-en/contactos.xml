@@ -27,7 +27,7 @@
     <string name="c_today">Today</string>
     <string name="c_tomorrow">Tomorrow</string>
     <string name="c_turns">turns %1$d</string>
-    <string name="c_empty">No contacts yet. Tap + to add one.</string>
+    <string name="c_empty">No contacts yet</string>
     <string name="c_new_contact">New contact</string>
     <string name="c_edit">Edit</string>
     <string name="c_delete">Delete</string>
@@ -53,7 +53,7 @@
     <string name="c_bad_birthday">The birthday is not a date (e.g. 1990/12/02 or 12/02)</string>
     <string name="c_save">Save</string>
     <string name="c_duplicates">Duplicate contacts</string>
-    <string name="c_no_duplicates">No duplicate contacts.</string>
+    <string name="c_no_duplicates">No duplicate contacts</string>
     <string name="c_sort_by">Sort by</string>
     <string name="c_first_name">First name</string>
     <string name="c_last_name">Last name</string>
@@ -121,4 +121,12 @@
     <string name="c_icon_oil">Oil</string>
     <string name="c_icon_clay">3D</string>
     <string name="c_icon_glass">Glass</string>
+    <string name="c_empty_hint">Save the people you talk to so you can call and text them quickly.</string>
+    <string name="c_empty_filtered">Nothing to show in this account</string>
+    <string name="c_empty_filtered_hint">«Contacts to display» shows only one account, and it has no contacts.</string>
+    <string name="c_nothing_found_hint">Try another word, or save it as a new contact.</string>
+    <string name="c_no_duplicates_hint">When someone is saved twice (same number or same name), they show up here to merge.</string>
+    <string name="c_load_failed">Couldn\'t read the phone\'s contacts. Try again in a moment.</string>
+    <string name="c_bad_email">That doesn\'t look like an email (e.g. ana@correo.ec)</string>
+    <string name="c_fix_marked">Fix the field marked in red to save.</string>
 </resources>

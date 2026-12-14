@@ -28,7 +28,7 @@
     <string name="c_today">Hoy</string>
     <string name="c_tomorrow">Mañana</string>
     <string name="c_turns">cumple %1$d</string>
-    <string name="c_empty">Aún no hay contactos. Toca + para añadir uno.</string>
+    <string name="c_empty">Aún no hay contactos</string>
     <string name="c_new_contact">Nuevo contacto</string>
     <string name="c_edit">Editar</string>
     <string name="c_delete">Eliminar</string>
@@ -54,7 +54,7 @@
     <string name="c_bad_birthday">El cumpleaños no es una fecha (ej. 1990/12/02 o 12/02)</string>
     <string name="c_save">Guardar</string>
     <string name="c_duplicates">Contactos repetidos</string>
-    <string name="c_no_duplicates">No hay contactos repetidos.</string>
+    <string name="c_no_duplicates">No hay contactos repetidos</string>
     <string name="c_sort_by">Ordenar por</string>
     <string name="c_first_name">Nombre</string>
     <string name="c_last_name">Apellido</string>
@@ -132,4 +132,12 @@
     <color name="c_launcher_background_oil">#BF2D0C</color>
     <color name="c_launcher_background_clay">#035ED8</color>
     <color name="c_launcher_background_glass">#0183CB</color>
+    <string name="c_empty_hint">Guarda a las personas con las que hablas para llamarlas y escribirles rápido.</string>
+    <string name="c_empty_filtered">Nada que mostrar en esta cuenta</string>
+    <string name="c_empty_filtered_hint">«Contactos para mostrar» deja ver solo una cuenta y no tiene contactos.</string>
+    <string name="c_nothing_found_hint">Prueba con otra palabra, o guárdalo como contacto nuevo.</string>
+    <string name="c_no_duplicates_hint">Cuando alguien esté guardado dos veces (mismo número o mismo nombre), aparecerá aquí para combinarlo.</string>
+    <string name="c_load_failed">No se pudieron leer los contactos del teléfono. Inténtalo otra vez en un momento.</string>
+    <string name="c_bad_email">No parece un correo (ej. ana@correo.ec)</string>
+    <string name="c_fix_marked">Corrige el campo marcado en rojo para guardar.</string>
 </resources>

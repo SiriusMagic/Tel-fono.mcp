@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -36,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaErrorState
 import com.zirakusa.telefono.R
 import com.zirakusa.contactos.ui.AppActions
 import com.zirakusa.contactos.ui.ContactosState
@@ -63,12 +67,16 @@ import kotlinx.coroutines.launch
                 MainButton(stringResource(R.string.c_allow), onClick = actions.allow)
             }
         }
+        // The contacts couldn't be read: say so, with «Reintentar» and a way out (no blank list).
+        if (state.failed) return@Column FamiliaErrorState(actions.close, message = stringResource(R.string.c_load_failed), onRetry = state::load)
         OutlinedTextField(state.query, { state.query = it.take(100) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, shape = CircleShape,
             leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text(pluralStringResource(R.plurals.c_search_n, state.visible.size, state.visible.size)) })
         if (state.query.isNotBlank()) {
             val found = state.results
             LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 100.dp)) {
-                if (found.isEmpty()) item { Text(stringResource(R.string.c_nothing_found), Modifier.padding(16.dp), color = ContactosColors.Muted) }
+                // «Nuevo contacto» takes what was searched (a name or a number) into the editor.
+                if (found.isEmpty()) item { FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.c_nothing_found), stringResource(R.string.c_nothing_found_hint),
+                    actionLabel = stringResource(R.string.c_new_contact), onAction = { state.edit() }) }
                 items(found, key = { it.id }) { ContactRow(it, state) }
             }
             return@Column
@@ -90,7 +98,13 @@ import kotlinx.coroutines.launch
                     item(key = "h$letter") { Text("$letter", Modifier.padding(start = 8.dp, top = 14.dp, bottom = 4.dp), color = ContactosColors.AccentText, fontSize = 16.sp) }
                     items(people, key = { it.id }) { ContactRow(it, state) }
                 }
-                if (groups.isEmpty()) item { Text(stringResource(R.string.c_empty), Modifier.padding(24.dp), color = ContactosColors.Muted) }
+                if (groups.isEmpty()) item {
+                    // Hidden by «Contactos para mostrar» (one account), or none at all.
+                    if (state.showOnly != null && state.items.isNotEmpty()) FamiliaEmptyState(Icons.Outlined.FilterList, stringResource(R.string.c_empty_filtered),
+                        stringResource(R.string.c_empty_filtered_hint), actionLabel = stringResource(R.string.c_show_all), onAction = { state.changeShowOnly(null) })
+                    else FamiliaEmptyState(Icons.Outlined.Contacts, stringResource(R.string.c_empty), stringResource(R.string.c_empty_hint),
+                        actionLabel = stringResource(R.string.c_new_contact), onAction = { state.edit() })
+                }
             }
             val scope = rememberCoroutineScope()
             var index = head
@@ -100,7 +114,7 @@ import kotlinx.coroutines.launch
             }
         }
     }
-    if (state.allowed) Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp).size(60.dp).clip(RoundedCornerShape(30.dp))
+    if (state.allowed && !state.failed) Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp).size(60.dp).clip(RoundedCornerShape(30.dp))
         .background(ContactosColors.Accent).clickable(onClickLabel = stringResource(R.string.c_new_contact)) { state.edit() }, contentAlignment = Alignment.Center) {
         Icon(Icons.Outlined.Add, stringResource(R.string.c_new_contact), tint = ContactosColors.OnAccent)
     }

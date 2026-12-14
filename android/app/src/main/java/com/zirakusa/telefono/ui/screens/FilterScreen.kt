@@ -30,7 +30,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaFieldError
 import com.zirakusa.telefono.R
+import com.zirakusa.telefono.data.BlockProblem
 import com.zirakusa.telefono.data.Numbers
 import com.zirakusa.telefono.data.Unknown
 import com.zirakusa.telefono.ui.AppActions
@@ -87,16 +90,20 @@ import com.zirakusa.telefono.ui.theme.TelefonoColors
 /** «Bloqueados»: a number to add by hand, then each number (with its contact's name when saved) and «Desbloquear». */
 @Composable fun BlockedScreen(state: TelefonoState) = SubPage(stringResource(R.string.blocked_title), { state.page = Page.FILTER }) {
     var number by remember { mutableStateOf("") }
+    val problem = Filter.problem(number)
+    val canAdd = Filter.canBlock(number) && problem == null
     Group {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(number, { number = it.take(40) }, Modifier.weight(1f), singleLine = true, label = { Text(stringResource(R.string.blocked_add)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-            RoundButton(Icons.Outlined.Block, stringResource(R.string.block), Modifier.padding(start = 10.dp), on = Filter.canBlock(number),
-                enabled = Filter.canBlock(number)) { state.block(number); number = "" }
+                isError = problem != null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+            RoundButton(Icons.Outlined.Block, stringResource(R.string.block), Modifier.padding(start = 10.dp), on = canAdd,
+                enabled = canAdd) { state.block(number); number = "" }
         }
+        // What is wrong with the number, right under it (a code, letters, too many digits).
+        FamiliaFieldError(problem?.let { stringResource(blockProblemText.getValue(it)) }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
     }
-    Group {
-        if (state.blocked.isEmpty()) Text(stringResource(R.string.blocked_empty), Modifier.padding(20.dp), color = TelefonoColors.Muted)
+    if (state.blocked.isEmpty()) FamiliaEmptyState(Icons.Outlined.Block, stringResource(R.string.blocked_empty_title), stringResource(R.string.blocked_empty))
+    else Group {
         state.blocked.forEachIndexed { i, n ->
             if (i > 0) Divider()
             val name = Numbers.nameOf(state.people, n)
@@ -110,3 +117,9 @@ import com.zirakusa.telefono.ui.theme.TelefonoColors
         }
     }
 }
+
+private val blockProblemText = mapOf(
+    BlockProblem.CODE to R.string.blocked_code,
+    BlockProblem.NOT_A_NUMBER to R.string.blocked_not_a_number,
+    BlockProblem.TOO_LONG to R.string.blocked_too_long,
+)

@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaEmptyState
 import com.zirakusa.telefono.R
 import com.zirakusa.telefono.ui.AppActions
 import com.zirakusa.telefono.ui.TelefonoState
@@ -35,7 +38,9 @@ import com.zirakusa.telefono.ui.theme.TelefonoColors
 @Composable fun FavoritesScreen(state: TelefonoState, actions: AppActions) = Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 16.dp)) {
     Text(stringResource(R.string.tab_favorites), Modifier.padding(top = 20.dp, start = 4.dp, bottom = 12.dp), fontSize = 26.sp)
     val favs = state.favorites
-    if (favs.isEmpty()) Text(stringResource(R.string.no_favorites), Modifier.padding(16.dp), color = TelefonoColors.Muted)
+    // No stars yet: what goes here and the way to Contactos, where the stars are given.
+    if (favs.isEmpty()) return@Column FamiliaEmptyState(Icons.Outlined.StarBorder, stringResource(R.string.no_favorites_title), stringResource(R.string.no_favorites),
+        Modifier.padding(bottom = 80.dp), actionLabel = stringResource(R.string.open_contacts), onAction = actions.contacts)
     LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(bottom = 100.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(favs, key = { it.id }) { p ->
             Column(Modifier.clip(CircleShape).clickable(onClickLabel = stringResource(R.string.call)) { state.dial(p.numbers.first(), actions) }.padding(6.dp),

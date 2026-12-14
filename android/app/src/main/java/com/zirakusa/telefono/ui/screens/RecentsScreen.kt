@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaErrorState
 import com.zirakusa.telefono.R
 import com.zirakusa.telefono.data.CallType
 import com.zirakusa.telefono.data.Filter
@@ -50,6 +52,7 @@ import com.zirakusa.telefono.data.Group
 import com.zirakusa.telefono.data.Numbers
 import com.zirakusa.telefono.ui.AppActions
 import com.zirakusa.telefono.ui.Page
+import com.zirakusa.telefono.ui.Tab
 import com.zirakusa.telefono.ui.TelefonoState
 import com.zirakusa.telefono.ui.dial
 import com.zirakusa.telefono.ui.theme.TelefonoColors
@@ -67,12 +70,21 @@ val Missed = Color(0xFFFF6B6B)
         Text(stringResource(R.string.allow_text), color = TelefonoColors.Muted, textAlign = TextAlign.Center)
         MainButton(stringResource(R.string.allow), onClick = actions.allow)
     } }
+    // The call log couldn't be read: say so, with «Reintentar» and a way out (no blank list).
+    if (state.failed) return@Column FamiliaErrorState(actions.close, message = stringResource(R.string.calls_load_failed), onRetry = state::load)
     UnderTabs(listOf(stringResource(R.string.all), stringResource(R.string.missed_tab)), if (state.onlyMissed) 1 else 0, if (state.missedToday > 0) 1 else -1) {
         state.onlyMissed = it == 1
     }
     val groups = state.groups
-    if (groups.isEmpty()) Text(stringResource(R.string.no_calls), Modifier.padding(24.dp), color = TelefonoColors.Muted)
-    LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp)) { items(groups, key = { it.first.id }) { GroupRow(it, state, actions) } }
+    LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp)) {
+        if (groups.isEmpty()) item {
+            if (state.onlyMissed) FamiliaEmptyState(Icons.AutoMirrored.Outlined.CallMissed, stringResource(R.string.no_missed_title), stringResource(R.string.no_missed_hint),
+                actionLabel = stringResource(R.string.see_all_calls), onAction = { state.onlyMissed = false })
+            else FamiliaEmptyState(Icons.Outlined.Call, stringResource(R.string.no_calls_title), stringResource(R.string.no_calls_hint),
+                actionLabel = stringResource(R.string.open_keypad), onAction = { state.tab = Tab.KEYPAD })
+        }
+        items(groups, key = { it.first.id }) { GroupRow(it, state, actions) }
+    }
 }
 
 /** Tabs with a short accent line under the chosen one; [dot] marks one with something new (missed calls today). */

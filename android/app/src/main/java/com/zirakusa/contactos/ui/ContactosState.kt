@@ -38,13 +38,18 @@ data class Draft(val id: Long = 0, val name: String = "", val phones: List<Strin
     fun toContact() = Contact(id, name.trim(), phones.map(Phones::clean).filter { it.any(Char::isDigit) }.map { Phone(it, Label.MOBILE) },
         emails.map { it.trim() }.filter { it.isNotEmpty() }.map { Email(it, Label.HOME) }, org.trim(), note.trim(), Birthday.parse(birthday), address.trim(), starred,
         raws = if (id == 0L) listOf(Raw(0, account)) else listOfNotNull(raw.takeIf { it > 0 }?.let { Raw(it, account) }))
-    /** Why it can't be saved yet: no name nor number; a birthday that isn't a date. */
+    /** Why it can't be saved yet: no name nor number; an email that isn't one; a birthday that isn't a date. */
     val problem get() = when {
         name.isBlank() && phones.none { it.any(Char::isDigit) } -> Problem.EMPTY
-        birthday.isNotBlank() && Birthday.parse(birthday) == null -> Problem.BIRTHDAY
+        emails.indices.any { emailWrong(it) } -> Problem.EMAIL
+        birthdayWrong -> Problem.BIRTHDAY
         else -> null
     }
-    enum class Problem { EMPTY, BIRTHDAY }
+    /** Email line [i] has text that isn't an address (its error shows under it). */
+    fun emailWrong(i: Int) = emails.getOrNull(i).orEmpty().let { it.isNotBlank() && !Email.valid(it) }
+    /** The birthday has text that isn't a date (its error shows under it). */
+    val birthdayWrong get() = birthday.isNotBlank() && Birthday.parse(birthday) == null
+    enum class Problem { EMPTY, EMAIL, BIRTHDAY }
 
     companion object {
         fun of(c: Contact) = Draft(c.id, c.name, c.phones.map { it.number }.ifEmpty { listOf("") }, c.emails.map { it.address }.ifEmpty { listOf("") },
@@ -63,6 +68,8 @@ class ContactosState(kv: KeyValues, private val store: ContactStore, private val
     var items by mutableStateOf(emptyList<Contact>()); private set
     /** Android lets Contactos read the contacts. */
     var allowed by mutableStateOf(true); private set
+    /** The contacts couldn't be read (not a permission matter): the list shows the error with «Reintentar». */
+    var failed by mutableStateOf(false); private set
     var query by mutableStateOf("")
     var shown by mutableStateOf<Contact?>(null); private set
     var draft by mutableStateOf(Draft())
@@ -97,10 +104,11 @@ class ContactosState(kv: KeyValues, private val store: ContactStore, private val
 
     fun load() {
         try {
-            items = store.list(); allowed = true
+            items = store.list(); allowed = true; failed = false
             profile = runCatching { store.profile() }.getOrNull()
             accounts = runCatching { store.accounts() }.getOrNull().orEmpty().ifEmpty { listOf(Account.PHONE) }
-        } catch (_: NoAccess) { items = emptyList(); profile = null; allowed = false }
+        } catch (_: NoAccess) { items = emptyList(); profile = null; allowed = false; failed = false }
+        catch (_: RuntimeException) { items = emptyList(); profile = null; allowed = true; failed = true }
         shown = shown?.let { s -> items.firstOrNull { it.id == s.id } ?: profile?.takeIf { it.id == s.id } }
         if (shown == null && page in setOf(Page.DETAIL, Page.CARD, Page.PICK)) page = Page.LIST
     }

@@ -9,6 +9,9 @@ enum class Unknown { RING, SILENCE, BLOCK }
 /** The options of «Filtro de llamadas no deseadas». [blocked] is the «Bloqueados» list, as the user saved the numbers. */
 data class FilterSettings(val hidden: Boolean = false, val unknown: Unknown = Unknown.RING, val blocked: List<String> = emptyList())
 
+/** Why a typed number can't go to «Bloqueados» (see [Filter.problem]). */
+enum class BlockProblem { CODE, NOT_A_NUMBER, TOO_LONG }
+
 /** Pure rules of the call filter (the screening service asks them) and of the «Bloqueados» list. */
 object Filter {
     /**
@@ -27,6 +30,21 @@ object Filter {
 
     /** A number can go to «Bloqueados»: it has digits and it is not a code like *611#. */
     fun canBlock(number: String) = Numbers.key(number).isNotEmpty() && !Dial.isCode(number)
+
+    /**
+     * What is wrong with a number typed in «Bloqueados › Añadir número», to show under the field (null: nothing). A
+     * code like *611#, letters or signs, or more than 15 digits.
+     */
+    fun problem(number: String): BlockProblem? {
+        val t = number.trim()
+        return when {
+            t.isEmpty() -> null
+            Dial.isCode(t) -> BlockProblem.CODE
+            t.any { !it.isDigit() && it !in " +-()." } -> BlockProblem.NOT_A_NUMBER
+            t.count { it.isDigit() } > 15 -> BlockProblem.TOO_LONG
+            else -> null
+        }
+    }
 
     fun isBlocked(list: List<String>, number: String): Boolean {
         val k = Numbers.key(number)

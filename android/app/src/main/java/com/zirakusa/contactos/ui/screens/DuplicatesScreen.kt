@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zirakusa.familia.ui.FamiliaEmptyState
 import com.zirakusa.telefono.R
 import com.zirakusa.contactos.data.Phones
 import com.zirakusa.contactos.ui.ContactosState
@@ -29,7 +32,7 @@ import com.zirakusa.contactos.ui.theme.ContactosColors
     .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     PageTop(stringResource(R.string.c_duplicates)) { state.page = state.dupesBack }
     val groups = state.duplicates
-    if (groups.isEmpty()) Text(stringResource(R.string.c_no_duplicates), Modifier.padding(16.dp), color = ContactosColors.Muted)
+    if (groups.isEmpty()) FamiliaEmptyState(Icons.Outlined.People, stringResource(R.string.c_no_duplicates), stringResource(R.string.c_no_duplicates_hint))
     else Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.c_merge_hint), Modifier.weight(1f).padding(start = 8.dp), color = ContactosColors.Muted, fontSize = 14.sp)
         if (groups.size > 1) TextButton({ groups.forEach(state::merge) }) { Text(stringResource(R.string.c_merge_all), color = ContactosColors.AccentText) }

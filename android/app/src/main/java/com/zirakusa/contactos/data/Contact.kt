@@ -10,7 +10,16 @@ import java.util.Locale
 enum class Label(val key: String) { MOBILE("mobile"), HOME("home"), WORK("work"), OTHER("other") }
 
 data class Phone(val number: String, val label: Label = Label.MOBILE)
-data class Email(val address: String, val label: Label = Label.HOME)
+data class Email(val address: String, val label: Label = Label.HOME) {
+    companion object {
+        /** An address the editor can save: one «@» with something on both sides, no spaces («ana@correo.ec»). */
+        fun valid(address: String): Boolean {
+            val t = address.trim()
+            val at = t.indexOf('@')
+            return at > 0 && at == t.lastIndexOf('@') && at < t.lastIndex && t.none { it.isWhitespace() }
+        }
+    }
+}
 
 /** A birthday: day and month, and the year when known. */
 data class Birthday(val month: Int, val day: Int, val year: Int? = null) {

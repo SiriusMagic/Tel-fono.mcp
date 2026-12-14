@@ -36,6 +36,8 @@ class AppActions(
     val copy: (String) -> Unit = {},
     /** «Añadir widget a la pantalla de inicio» (the launcher asks the user). */
     val addWidget: () -> Unit = {},
+    /** «Volver» on an error of the list: leaves the app. */
+    val close: () -> Unit = {},
 )
 
 @Composable fun ContactosApp(state: ContactosState, actions: AppActions = AppActions()) = when (state.page) {

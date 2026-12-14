@@ -13,6 +13,7 @@ import com.zirakusa.telefono.data.Dial
 import com.zirakusa.telefono.data.MapValues
 import com.zirakusa.telefono.data.MemoryBook
 import com.zirakusa.telefono.data.Numbers
+import com.zirakusa.telefono.data.PhoneBook
 import com.zirakusa.telefono.ui.AppActions
 import com.zirakusa.telefono.ui.Page
 import com.zirakusa.telefono.ui.TelefonoState
@@ -71,6 +72,18 @@ class PhoneTest {
         s.toggle(2); assertEquals(2L, s.open); s.toggle(2); assertNull(s.open)
         book.allowed = false; s.load(); assertFalse(s.allowed); assertTrue(s.calls.isEmpty()); assertEquals(3, s.people.size)
         assertEquals(CallType.MISSED, Book.calls[0].type)
+    }
+
+    /** The call log fails (not the permission): «Recientes» shows the error, and «Reintentar» brings the calls back. */
+    @Test fun loadFails() {
+        var broken = true
+        val inner = MemoryBook(Book.calls, Book.people)
+        val flaky = object : PhoneBook by inner {
+            override fun calls(limit: Int): List<Call> { if (broken) throw IllegalStateException("cursor"); return inner.calls(limit) }
+        }
+        val s = TelefonoState(MapValues(), flaky, ZoneOffset.UTC) { today }
+        s.load(); assertTrue(s.failed); assertTrue(s.allowed); assertTrue(s.calls.isEmpty())
+        broken = false; s.load(); assertFalse(s.failed); assertEquals(4, s.groups.size)
     }
 
     @Test fun sims() {

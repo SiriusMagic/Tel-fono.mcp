@@ -61,6 +61,8 @@ class AppActions(
     val askScreening: () -> Unit = {},
     /** Opens one of Android's own settings pages. */
     val system: (SystemPage) -> Unit = {},
+    /** «Volver» on an error of the first screen: leaves the app. */
+    val close: () -> Unit = {},
 )
 
 /** Android's own pages Teléfono can only open: SIMs and mobile networks, sounds (ringtone) and the system's call settings. */

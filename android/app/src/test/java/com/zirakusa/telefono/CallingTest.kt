@@ -1,6 +1,7 @@
 package com.zirakusa.telefono
 
 import com.zirakusa.telefono.data.Announce
+import com.zirakusa.telefono.data.BlockProblem
 import com.zirakusa.telefono.data.AnnounceMode
 import com.zirakusa.telefono.data.AnnounceWords
 import com.zirakusa.telefono.data.Choice
@@ -64,6 +65,15 @@ class CallingTest {
         assertEquals(listOf("022345678"), Filter.unblock(l, "099 123 4567"))
         assertEquals(l, Filter.decode(Filter.encode(l))); assertEquals(emptyList<String>(), Filter.decode(null))
         assertEquals(listOf("0991234567"), Filter.decode("0991234567\n\n*611#\n  "))
+    }
+
+    /** «Bloqueados › Añadir número»: what shows under the field. */
+    @Test fun blockProblems() {
+        assertNull(Filter.problem("")); assertNull(Filter.problem("  "))
+        assertNull(Filter.problem("099 123 4567")); assertNull(Filter.problem("+593 (99) 123-4567"))
+        assertEquals(BlockProblem.CODE, Filter.problem("*611#")); assertEquals(BlockProblem.CODE, Filter.problem("#31#"))
+        assertEquals(BlockProblem.NOT_A_NUMBER, Filter.problem("abc")); assertEquals(BlockProblem.NOT_A_NUMBER, Filter.problem("099*12"))
+        assertEquals(BlockProblem.TOO_LONG, Filter.problem("1234567890123456")); assertNull(Filter.problem("123456789012345"))
     }
 
     @Test fun announcement() {

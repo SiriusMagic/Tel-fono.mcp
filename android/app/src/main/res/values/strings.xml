@@ -147,4 +147,17 @@
     <string name="recording_title">Grabación automática de llamadas</string>
     <string name="recording_text">No es posible: desde Android 10, Android no deja que las apps graben llamadas. Solo la app de teléfono que viene de fábrica puede hacerlo, si el fabricante lo permite. Teléfono no graba nada.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
+    <string name="calls_load_failed">No se pudo leer el registro de llamadas. Inténtalo otra vez en un momento.</string>
+    <string name="no_calls_title">Aún no hay llamadas</string>
+    <string name="no_calls_hint">Las llamadas que hagas y recibas aparecerán aquí.</string>
+    <string name="open_keypad">Abrir teclado</string>
+    <string name="no_missed_title">Sin llamadas perdidas</string>
+    <string name="no_missed_hint">Las llamadas que no contestes aparecerán aquí.</string>
+    <string name="see_all_calls">Ver todas</string>
+    <string name="no_favorites_title">Aún no hay favoritos</string>
+    <string name="open_contacts">Abrir Contactos</string>
+    <string name="blocked_empty_title">Ningún número bloqueado</string>
+    <string name="blocked_code">Los códigos como *611# no se bloquean: escribe un número de teléfono.</string>
+    <string name="blocked_not_a_number">Solo números, espacios y el signo +.</string>
+    <string name="blocked_too_long">Demasiados dígitos: un número tiene 15 como máximo.</string>
 </resources>

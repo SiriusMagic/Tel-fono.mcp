@@ -43,7 +43,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Recientes (SIM, times, ⓘ), Teclado with two SIMs and WhatsApp, a number's page, «¿Con qué SIM?», Favoritos, Ajustes, permission card. */
+/** Recientes (SIM, times, ⓘ), Teclado with two SIMs and WhatsApp, a number's page, «¿Con qué SIM?», Favoritos, Ajustes, permission card, empty states. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "es-w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -148,6 +148,11 @@ class ScreenshotsTest {
         assertEquals(listOf("+593980000000", "0991234567"), state.blocked)
         shot("blocked")
         compose.onNodeWithContentDescription("Desbloquear Ana Pérez").performClick(); assertFalse(state.isBlocked("0991234567"))
+        // A code can't be blocked: the error shows under the field; with the list empty, what goes there.
+        compose.onNode(hasSetTextAction()).performTextInput("*611#")
+        compose.onNodeWithText("Los códigos como *611# no se bloquean: escribe un número de teléfono.").assertExists()
+        state.unblock("+593980000000"); compose.onNodeWithText("Ningún número bloqueado").assertExists()
+        shot("blocked-empty")
         state.page = Page.SETTINGS
         compose.onNodeWithText("Marcación rápida").performScrollTo().performClick()
         compose.onNodeWithText("Buzón de voz").assertExists()
@@ -169,5 +174,22 @@ class ScreenshotsTest {
         assertEquals("0991234567" to 2, called.last())
         compose.onNodeWithContentDescription("8").performTouchInput { longClick() }
         assertEquals(Page.SPEED, state.page); assertEquals('8', state.assigning)
+    }
+
+    /** «Estados y errores»: no calls yet (with «Abrir teclado»), no missed calls, no favourites (with «Abrir Contactos»). */
+    @Test fun emptyStates() {
+        val state = TelefonoState(MapValues(), MemoryBook(simList = Book.sims), ZoneOffset.UTC, now = { Book.at(21, 9, 5) }) { LocalDate.of(2026, 11, 21) }
+        state.load()
+        var contacts = 0
+        compose.setContent { TelefonoTheme(state.themeMode, state.accent) { TelefonoApp(state, AppActions(contacts = { contacts++ })) } }
+        compose.onNodeWithText("Aún no hay llamadas").assertExists()
+        shot("recents-empty")
+        compose.onNodeWithText("Llamadas perdidas").performClick(); compose.onNodeWithText("Sin llamadas perdidas").assertExists()
+        compose.onNodeWithText("Ver todas").performClick(); assertFalse(state.onlyMissed)
+        compose.onNodeWithText("Abrir teclado").performClick(); assertEquals(Tab.KEYPAD, state.tab)
+        state.tab = Tab.FAVORITES
+        compose.onNodeWithText("Aún no hay favoritos").assertExists()
+        shot("favorites-empty")
+        compose.onNodeWithText("Abrir Contactos").performClick(); assertEquals(1, contacts)
     }
 }

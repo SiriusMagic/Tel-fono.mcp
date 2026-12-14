@@ -2,7 +2,9 @@ package com.zirakusa.contactos
 
 import com.zirakusa.contactos.data.Birthday
 import com.zirakusa.contactos.data.Contact
+import com.zirakusa.contactos.data.ContactStore
 import com.zirakusa.contactos.data.Contacts
+import com.zirakusa.contactos.data.Email
 import com.zirakusa.contactos.data.MapValues
 import com.zirakusa.contactos.data.MemoryStore
 import com.zirakusa.contactos.data.Order
@@ -66,6 +68,33 @@ class ContactsTest {
         assertEquals(People.ana.birthday, back.birthday); assertEquals("Zirakusa", back.org); assertEquals("Av. Amazonas, Quito", back.address)
         assertEquals("Luis Mora", VCard.parse("BEGIN:VCARD\nN:Mora;Luis;;;\nTEL;TYPE=WORK:022\nEND:VCARD")!!.name)
         assertNull(VCard.parse("hola")); assertNull(VCard.parse("BEGIN:VCARD\nEND:VCARD"))
+    }
+
+    /** The editor's fields: a wrong email or birthday shows under its field and «Guardar» waits. */
+    @Test fun editorFields() {
+        assertTrue(Email.valid("ana@correo.ec")); assertTrue(Email.valid(" luis@localhost ")); assertFalse(Email.valid("ana"))
+        assertFalse(Email.valid("@correo.ec")); assertFalse(Email.valid("ana@")); assertFalse(Email.valid("ana@@correo.ec")); assertFalse(Email.valid("ana p@correo.ec"))
+        val d = Draft(name = "Luis", emails = listOf("ana@correo.ec", "luis.correo", ""))
+        assertFalse(d.emailWrong(0)); assertTrue(d.emailWrong(1)); assertFalse(d.emailWrong(2)); assertFalse(d.emailWrong(9))
+        assertEquals(Draft.Problem.EMAIL, d.problem)
+        assertEquals(Draft.Problem.BIRTHDAY, d.copy(emails = listOf(""), birthday = "ayer").problem); assertTrue(d.copy(birthday = "ayer").birthdayWrong)
+        assertNull(d.copy(emails = listOf("luis@correo.ec"), birthday = "12/02").problem)
+        assertEquals(Draft.Problem.EMPTY, Draft(emails = listOf("x")).problem)                    // no name nor number comes first
+        val state = ContactosState(MapValues(), MemoryStore(People.all)) { today }
+        state.load(); state.edit(); state.draft = d
+        assertNull(state.save()); assertEquals(Page.EDIT, state.page)                              // nothing saved while an email is wrong
+    }
+
+    /** The contacts fail to load (not the permission): the list shows the error, and «Reintentar» brings them back. */
+    @Test fun loadFails() {
+        var broken = true
+        val inner = MemoryStore(People.all)
+        val flaky = object : ContactStore by inner {
+            override fun list(): List<Contact> { if (broken) throw IllegalStateException("cursor"); return inner.list() }
+        }
+        val state = ContactosState(MapValues(), flaky) { today }
+        state.load(); assertTrue(state.failed); assertTrue(state.allowed); assertTrue(state.items.isEmpty())
+        broken = false; state.load(); assertFalse(state.failed); assertEquals(inner.list().size, state.items.size)
     }
 
     @Test fun editorAndState() {

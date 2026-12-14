@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.zirakusa.familia.ui.FamiliaFieldError
 import com.zirakusa.telefono.R
 import com.zirakusa.contactos.ui.AppActions
 import com.zirakusa.contactos.ui.ContactosState
@@ -41,14 +42,21 @@ import com.zirakusa.contactos.ui.theme.ContactosColors
         }
         Field(R.string.c_name, d.name) { set(d.copy(name = it.take(100))) }
         d.phones.forEachIndexed { i, p -> Field(R.string.c_phone, p, KeyboardType.Phone) { v -> set(d.copy(phones = grow(d.phones, i, v.take(40)))) } }
-        d.emails.forEachIndexed { i, e -> Field(R.string.c_email, e, KeyboardType.Email) { v -> set(d.copy(emails = grow(d.emails, i, v.take(100)))) } }
+        d.emails.forEachIndexed { i, e ->
+            Field(R.string.c_email, e, KeyboardType.Email, error = if (d.emailWrong(i)) stringResource(R.string.c_bad_email) else null) { v ->
+                set(d.copy(emails = grow(d.emails, i, v.take(100))))
+            }
+        }
         Field(R.string.c_company, d.org) { set(d.copy(org = it.take(100))) }
-        Field(R.string.c_birthday_hint, d.birthday, KeyboardType.Number) { set(d.copy(birthday = it.take(10))) }
+        Field(R.string.c_birthday_hint, d.birthday, KeyboardType.Number, error = if (d.birthdayWrong) stringResource(R.string.c_bad_birthday) else null) {
+            set(d.copy(birthday = it.take(10)))
+        }
         Field(R.string.c_address, d.address) { set(d.copy(address = it.take(200))) }
         Field(R.string.c_note, d.note, lines = 3) { set(d.copy(note = it.take(500))) }
         when (d.problem) {
             Draft.Problem.EMPTY -> Text(stringResource(R.string.c_need_name), color = ContactosColors.Muted)
-            Draft.Problem.BIRTHDAY -> Text(stringResource(R.string.c_bad_birthday), color = ContactosColors.Danger)
+            // The error itself is under its field; here only why «Guardar» isn't shown.
+            Draft.Problem.EMAIL, Draft.Problem.BIRTHDAY -> Text(stringResource(R.string.c_fix_marked), color = ContactosColors.Danger)
             null -> {
                 // A failed «Guardar» says why here, with what was typed still in place.
                 when (state.saveError) {
@@ -75,6 +83,10 @@ fun grow(lines: List<String>, i: Int, value: String): List<String> {
     return if (next.last().isNotBlank() && next.size < 6) next + "" else next
 }
 
-@Composable private fun Field(label: Int, value: String, keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, onChange: (String) -> Unit) =
+/** A field with its [error], if any, right under it. */
+@Composable private fun Field(label: Int, value: String, keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, error: String? = null,
+                              onChange: (String) -> Unit) = Column {
     OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) }, singleLine = lines == 1, minLines = lines,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard))
+        isError = error != null, keyboardOptions = KeyboardOptions(keyboardType = keyboard))
+    FamiliaFieldError(error)
+}
