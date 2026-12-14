@@ -1,4 +1,4 @@
-## Sin publicar
+# Teléfono 0.9.1: estados y errores
 
 - **Recientes vacío:** «Aún no hay llamadas» con el botón «Abrir teclado»; en «Llamadas perdidas», «Sin llamadas
   perdidas» con «Ver todas» (antes, un texto gris suelto).
